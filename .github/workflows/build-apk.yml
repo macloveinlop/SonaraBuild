@@ -25,7 +25,7 @@ jobs:
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Sonara-fork-debug
