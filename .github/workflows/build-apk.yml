@@ -11,8 +11,8 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1734163948373573/1qxjg4r19lu9jxxv3vi4wtom/Sonara-fork-branding-upload.zip"
-          echo "5ab1a081c2319f53815a312c8e4f2ea5  /tmp/fork.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1196844856119556/c6lw0yuva96egr6pqigze78x/Sonara-fork-branding2-upload.zip"
+          echo "52f4cdf9125b7c7f63a77d9f4fb3b111  /tmp/fork.zip" | md5sum -c -
           rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
           cd /tmp/sonara-fork/sonara-metrolist
           rm -rf opusDecoder/src/main/jni/libopus metroproto
@@ -25,7 +25,7 @@ jobs:
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" --stacktrace
+          ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
       - uses: actions/upload-artifact@v4
         with:
           name: Sonara-fork-debug
