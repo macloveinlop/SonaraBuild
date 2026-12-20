@@ -1,6 +1,6 @@
 name: Build APK
 on: [push, workflow_dispatch]
-env: { EXPECTED_VERSION: '4.8.168' }
+env: { EXPECTED_VERSION: '4.8.175' }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,8 +11,8 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/MusicStream.zip "https://muse.ai/files/1550886218100345/2989356904776670/yyxsimpbkf9d9x1n9feb9fbr/Sonara-v4.8.168-local.zip"
-          echo "448318173bcf683a355ef03a9a39d69a  /tmp/MusicStream.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/MusicStream.zip "https://muse.ai/files/1550886218100345/4758882611097075/ua7q2uvhgzsmdb14b2bkchfh/Sonara-v4.8.175-upload.zip"
+          echo "6cd762e83231b7d6bb54b5caf00cf5f0  /tmp/MusicStream.zip" | md5sum -c -
           rm -rf /tmp/sonara-src; mkdir -p /tmp/sonara-src; unzip -q -o /tmp/MusicStream.zip -d /tmp/sonara-src
           SRC=/tmp/sonara-src/musicstream-project
           zip_version="$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$SRC/app/build.gradle.kts" | head -1)"; test "$zip_version" = "$EXPECTED_VERSION"
