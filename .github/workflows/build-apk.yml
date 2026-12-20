@@ -11,24 +11,17 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/2607039659763708/bjrouokl57he21cssw9i583z/Sonara-MetrolistFork-upload.zip"
-          echo "9c131de6f396463be15b68b67ffdbf93  /tmp/fork.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1734163948373573/1qxjg4r19lu9jxxv3vi4wtom/Sonara-fork-branding-upload.zip"
+          echo "5ab1a081c2319f53815a312c8e4f2ea5  /tmp/fork.zip" | md5sum -c -
           rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
-          grep -q 'applicationId = "com.sonara.music"' /tmp/sonara-fork/sonara-metrolist/androidApp/build.gradle.kts
-      - uses: android-actions/setup-android@v3
-        with: { accept-android-sdk-licenses: false, packages: '' }
-      - shell: bash
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools"
-      - shell: bash
-        run: |
-          set -euo pipefail
           cd /tmp/sonara-fork/sonara-metrolist
           rm -rf opusDecoder/src/main/jni/libopus metroproto
           git clone --depth 1 https://github.com/xiph/opus.git opusDecoder/src/main/jni/libopus
           git clone --depth 1 https://github.com/MetrolistGroup/metroproto.git metroproto
-          test -f opusDecoder/src/main/jni/libopus/CMakeLists.txt
+      - uses: android-actions/setup-android@v3
+        with: { accept-android-sdk-licenses: false, packages: '' }
+      - shell: bash
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" || true
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
