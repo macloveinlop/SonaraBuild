@@ -11,8 +11,8 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1682402719929962/u4umrhcwnh2aj5t8dpx24lxj/Sonara-fork-release-upload.zip"
-          echo "da31eab3d3112f8c0fb768fddfe29911  /tmp/fork.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1799031274530899/cdc7qmdj6rfmuotm9ye3rri3/Sonara-fork-final-release-upload.zip"
+          echo "c3fc0dfe3404ea2f7dde3845c0da7a66  /tmp/fork.zip" | md5sum -c -
           rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
           cd /tmp/sonara-fork/sonara-metrolist
           rm -rf opusDecoder/src/main/jni/libopus metroproto
