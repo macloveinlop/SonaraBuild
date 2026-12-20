@@ -1,5 +1,5 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,8 +11,8 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1196844856119556/c6lw0yuva96egr6pqigze78x/Sonara-fork-branding2-upload.zip"
-          echo "52f4cdf9125b7c7f63a77d9f4fb3b111  /tmp/fork.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1682402719929962/u4umrhcwnh2aj5t8dpx24lxj/Sonara-fork-release-upload.zip"
+          echo "da31eab3d3112f8c0fb768fddfe29911  /tmp/fork.zip" | md5sum -c -
           rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
           cd /tmp/sonara-fork/sonara-metrolist
           rm -rf opusDecoder/src/main/jni/libopus metroproto
@@ -25,8 +25,8 @@ jobs:
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" --stacktrace
+          ./gradlew :androidApp:assembleStandardRelease --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: Sonara-fork-debug
-          path: /tmp/sonara-fork/sonara-metrolist/androidApp/build/outputs/apk/standard/debug/*.apk
+          name: Sonara-fork-release
+          path: /tmp/sonara-fork/sonara-metrolist/androidApp/build/outputs/apk/standard/release/*.apk
