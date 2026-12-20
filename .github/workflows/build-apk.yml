@@ -1,26 +1,29 @@
 name: Build APK
 on: [push, workflow_dispatch]
-env: { EXPECTED_VERSION: '4.8.179' }
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '25' }
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/MusicStream.zip "https://muse.ai/files/1550886218100345/1013124001446113/rpcjula7xr2e7wsmkyzbmeap/Sonara-v4.8.179-upload.zip"
-          echo "3b7443abef72b4d6090dc9d2d5e16fdf  /tmp/MusicStream.zip" | md5sum -c -
-          rm -rf /tmp/sonara-src; mkdir -p /tmp/sonara-src; unzip -q -o /tmp/MusicStream.zip -d /tmp/sonara-src
-          SRC=/tmp/sonara-src/musicstream-project
-          zip_version="$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$SRC/app/build.gradle.kts" | head -1)"; test "$zip_version" = "$EXPECTED_VERSION"
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.11.1' }
-      - working-directory: /tmp/sonara-src/musicstream-project
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/2607039659763708/bjrouokl57he21cssw9i583z/Sonara-MetrolistFork-upload.zip"
+          echo "9c131de6f396463be15b68b67ffdbf93  /tmp/fork.zip" | md5sum -c -
+          rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
+          grep -q 'applicationId = "com.sonara.music"' /tmp/sonara-fork/sonara-metrolist/androidApp/build.gradle.kts
+      - uses: android-actions/setup-android@v3
+        with: { accept-android-sdk-licenses: false, packages: '' }
+      - shell: bash
+        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+      - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
-          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then gradle wrapper --gradle-version 8.11.1; fi
-          chmod +x gradlew; ./gradlew assembleDebug --stacktrace
+          chmod +x gradlew
+          ./gradlew :androidApp:assembleStandardDebug --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: MusicStream-debug, path: /tmp/sonara-src/musicstream-project/app/build/outputs/apk/debug/app-debug.apk }
+        with:
+          name: Sonara-fork-debug
+          path: /tmp/sonara-fork/sonara-metrolist/androidApp/build/outputs/apk/standard/debug/*.apk
