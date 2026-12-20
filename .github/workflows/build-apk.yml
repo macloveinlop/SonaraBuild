@@ -21,6 +21,14 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools"
+      - shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/sonara-fork/sonara-metrolist
+          rm -rf opusDecoder/src/main/jni/libopus metroproto
+          git clone --depth 1 https://github.com/xiph/opus.git opusDecoder/src/main/jni/libopus
+          git clone --depth 1 https://github.com/MetrolistGroup/metroproto.git metroproto
+          test -f opusDecoder/src/main/jni/libopus/CMakeLists.txt
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
