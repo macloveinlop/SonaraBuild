@@ -18,7 +18,9 @@ jobs:
       - uses: android-actions/setup-android@v3
         with: { accept-android-sdk-licenses: false, packages: '' }
       - shell: bash
-        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools"
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
