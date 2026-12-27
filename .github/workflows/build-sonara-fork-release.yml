@@ -36,33 +36,32 @@ jobs:
           echo "$EXPECTED_MD5  Sonara-5.0.1-release-upload.zip" | md5sum -c -
           mkdir -p extracted
           unzip -q Sonara-5.0.1-release-upload.zip -d extracted
-          echo "--- extracted top level ---"
-          find extracted -maxdepth 3 -mindepth 1 | sort | head -n 200
           ROOT="$(find extracted -maxdepth 4 -name gradlew -printf '%d %h\n' | sort -n | head -n 1 | cut -d' ' -f2-)"
           test -n "$ROOT"
           test -f "$ROOT/gradlew"
           echo "Project root: $ROOT"
           echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
           ls -la "$ROOT"
-          grep -RInE 'opus|metroproto' "$ROOT" --include='settings.gradle*' --include='build.gradle*' --include='*.gradle.kts' --include='*.toml' 2>/dev/null | head -n 100 || true
+          cat "$ROOT/.gitmodules" || true
 
-      - name: Clone opus and metroproto
+      - name: Clone opus and metroproto submodules
         shell: bash
         run: |
           set -euo pipefail
-          PARENT="$(dirname "$PROJECT_ROOT")"
-          git clone --depth 1 https://github.com/MetrolistGroup/opus.git "$PARENT/opus"
-          git clone --depth 1 https://github.com/MetrolistGroup/metroproto.git "$PARENT/metroproto"
-          for dep in opus metroproto; do
-            echo "$dep HEAD: $(git -C "$PARENT/$dep" rev-parse HEAD)"
-            if [ -d "$PROJECT_ROOT/$dep" ] && [ -z "$(ls -A "$PROJECT_ROOT/$dep")" ]; then
-              rmdir "$PROJECT_ROOT/$dep"
+          clone_dep() {
+            url="$1"; dest="$2"
+            if [ -d "$dest" ] && [ -n "$(ls -A "$dest")" ]; then
+              echo "$dest already populated, skipping clone"
+            else
+              rmdir "$dest" 2>/dev/null || true
+              mkdir -p "$(dirname "$dest")"
+              git clone --depth 1 "$url" "$dest"
             fi
-            if [ ! -e "$PROJECT_ROOT/$dep" ]; then
-              ln -s "../$dep" "$PROJECT_ROOT/$dep"
-            fi
-            ls -ld "$PARENT/$dep" "$PROJECT_ROOT/$dep"
-          done
+            echo "$dest HEAD: $(git -C "$dest" rev-parse HEAD 2>/dev/null || echo unknown)"
+            ls "$dest" | head -n 20
+          }
+          clone_dep https://github.com/xiph/opus.git "$PROJECT_ROOT/opusDecoder/src/main/jni/libopus"
+          clone_dep https://github.com/MetrolistGroup/metroproto.git "$PROJECT_ROOT/metroproto"
 
       - name: Build assembleStandardRelease
         shell: bash
