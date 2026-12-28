@@ -11,8 +11,8 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1171932145685710/algycpd620k9naaavcw3hgo9/Sonara-5.0.2-release-upload9.zip"
-          echo "722817709cdee16200cb1476e7bec142  /tmp/fork.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1475920944525239/cll6drbswg1hvuplk2g90cuy/Sonara-5.0.2-release-upload10.zip"
+          echo "bef8de52cfb1fa19e29da6962ed9e050  /tmp/fork.zip" | md5sum -c -
           rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
           cd /tmp/sonara-fork/sonara-metrolist
           grep -q "appVersion=5.0.2" gradle.properties
