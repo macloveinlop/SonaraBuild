@@ -11,12 +11,12 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1216777674034247/ojmp6edec8t8h9skotle70c8/Sonara-5.0.4-release-upload37.zip"
-          echo "4903e4a15aa0b67ec5cff6fb08de579e  /tmp/fork.zip" | md5sum -c -
+          curl -fL --retry 3 -o /tmp/fork.zip "https://muse.ai/files/1550886218100345/1002625629342898/ndlzty9mdwdt9fwdvj8gdlyh/Sonara-5.0.5-release-upload38.zip"
+          echo "5372de71af350a1cd4c090369e951299  /tmp/fork.zip" | md5sum -c -
           rm -rf /tmp/sonara-fork; mkdir -p /tmp/sonara-fork; unzip -q -o /tmp/fork.zip -d /tmp/sonara-fork
           cd /tmp/sonara-fork/sonara-metrolist
-          grep -q "appVersion=5.0.4" gradle.properties
-          grep -q "versionCode = 228" androidApp/build.gradle.kts
+          grep -q "appVersion=5.0.5" gradle.properties
+          grep -q "versionCode = 229" androidApp/build.gradle.kts
           rm -rf opusDecoder/src/main/jni/libopus metroproto
           git clone --depth 1 https://github.com/xiph/opus.git opusDecoder/src/main/jni/libopus
           git clone --depth 1 https://github.com/MetrolistGroup/metroproto.git metroproto
@@ -27,7 +27,7 @@ jobs:
       - working-directory: /tmp/sonara-fork/sonara-metrolist
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleStandardRelease --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g" -Dfile.encoding=UTF-8
+          ./gradlew :androidApp:assembleStandardRelease --no-daemon --max-workers="$(nproc)" "-Dorg.gradle.jvmargs=-Xmx4g"
       - uses: actions/upload-artifact@v4
         with:
           name: Sonara-fork-release
